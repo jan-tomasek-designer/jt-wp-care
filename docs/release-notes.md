@@ -1,12 +1,7 @@
-# Vydání 0.3.0-alpha
+# JT WP Care 0.13.1-alpha
 
-Základ pro budoucí řízené aktualizace: stabilní MU loader vybírá jednu kompletní verzi ze složky releases. Instalační ZIP obsahuje loader a počáteční ukazatel; payload ZIP obsahuje pouze konkrétní vydání.
+Záložka Aktualizace zobrazuje aktuální nabídky vedle právě nainstalovaných verzí položek, u kterých předchozí plán skončil chybou. Pokud je cílová verze už nainstalovaná, je to v přehledu vidět. Funkční stav webu je potřeba ověřit ručně.
 
-- Kontrola platformy, protokolu a datového schématu před načtením.
-- Návrat na předchozí kompatibilní vydání při chybějícím vstupním souboru nebo neplatných metadatech.
-- Nouzová volba verze přes JT_WP_CARE_PINNED_RELEASE.
-- Manifest a SHA-256 pro kontrolu balíčků.
+Výsledek posledního plánu zůstává dostupný pod rozbalovacím nadpisem. Obnovení nabídek žádnou aktualizaci nespouští.
 
-Alpha pro staging. Manifest zatím není kryptograficky podepsaný. Stahování, instalace z administrace, atomické přepnutí ani automatická obnova po fatální chybě nejsou implementovány. Nedochází k aktualizaci WordPressu, pluginů nebo databázového schématu.
-
-Přechod z 0.2.0 vyžaduje jednorázové ruční nasazení podle README. Samotné rozložení 0.2.0 nelze použít jako předchozí vydání tohoto loaderu.
+Pro instalaci ze starší verze povol v JT WP Care – aktualizace testovací vydání.
