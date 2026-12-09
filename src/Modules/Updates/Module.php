@@ -122,10 +122,34 @@ final class Module implements ModuleInterface
         $plan = get_option(Runner::OPTION, []);
         if ($plan) {
             $labels = ['ready' => 'Připraveno', 'running' => 'Krok spuštěn – dokončení zatím nepotvrzeno', 'verifying' => 'Verze nainstalována – čeká na technický post-test', 'stopped' => 'Zastaveno při chybě', 'complete' => 'Aktualizace i technické post-testy dokončeny; proveď ruční funkční kontrolu', 'closed' => 'Plán uzavřen správcem'];
+            $historical = !in_array($plan['state'] ?? '', ['ready', 'running', 'verifying'], true);
+            if ($historical) {
+                foreach ($plan['results'] ?? [] as $index => $row) {
+                    $item = $plan['items'][$index] ?? [];
+                    if (($row['state'] ?? '') !== 'problem' || ($item['to'] ?? null) !== ($row['to'] ?? null)) {
+                        continue;
+                    }
+                    $installed = Catalog::installedVersion($item);
+                    if ($installed === '') {
+                        continue;
+                    }
+                    $matches = version_compare($installed, $item['to'], '>=');
+                    $text = $matches
+                        ? 'Cílová verze nebo novější je nainstalovaná. Funkční stav ověř ručně.'
+                        : 'Cílová verze z minulého pokusu zatím není nainstalovaná.';
+                    echo '<p class="jt-status jt-status-unknown"><strong>'
+                        . esc_html($row['name'] . ' – nyní nainstalováno ' . $installed)
+                        . '</strong><br>' . esc_html($text) . '</p>';
+                }
+                echo '<details><summary>Výsledek posledního plánu</summary>';
+            }
             echo '<p><strong>' . esc_html($labels[$plan['state']] ?? 'Neznámý stav') . '</strong></p>';
             foreach ($plan['results'] ?? [] as $row) {
                 $state = ($row['state'] ?? '') === 'done' ? 'done' : (($row['state'] ?? '') === 'verifying' ? 'unknown' : 'problem');
                 echo '<p class="jt-status jt-status-' . esc_attr($state) . '"><strong>' . esc_html($row['name'] . ' ' . $row['from'] . ' → ' . $row['to']) . '</strong><br>' . esc_html($row['message']) . '</p>';
+            }
+            if ($historical) {
+                echo '</details>';
             }
         }
         if (in_array($plan['state'] ?? '', ['ready', 'running', 'verifying'], true)) {
@@ -144,6 +168,7 @@ final class Module implements ModuleInterface
             submit_button('Uzavřít plán', 'secondary'); echo '</form></section>'; return;
         }
         $this->form('refresh'); submit_button('Načíst aktuální nabídky', 'secondary'); echo '</form>';
+        echo '<h3>Aktuální nabídky aktualizací</h3>';
         $offers = Catalog::offers();
         if (!$offers) { echo '<p>Nejsou dostupné nabídky s balíčkem z poslední hodiny. Načti aktuální nabídky; prázdný seznam nepotvrzuje aktuálnost všech položek.</p>'; }
         else {

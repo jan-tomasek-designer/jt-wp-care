@@ -33,6 +33,23 @@ final class Catalog
         return $rows;
     }
 
+    public static function installedVersion(array $item): string
+    {
+        $id = $item['id'] ?? '';
+        if (!is_string($id) || $id === '') {
+            return '';
+        }
+        if (($item['kind'] ?? '') === 'plugin') {
+            require_once ABSPATH . 'wp-admin/includes/plugin.php';
+            return (string) (get_plugins()[$id]['Version'] ?? '');
+        }
+        if (($item['kind'] ?? '') === 'theme') {
+            $theme = wp_get_theme($id);
+            return $theme->exists() ? (string) $theme->get('Version') : '';
+        }
+        return '';
+    }
+
     public static function offers(): array
     {
         require_once ABSPATH . 'wp-admin/includes/plugin.php';
